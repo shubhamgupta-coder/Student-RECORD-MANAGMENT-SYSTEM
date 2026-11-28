@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRMS - Student Data Entry Working Model</title>
+    <style>
+        :root {
+            --primary: #0b2545;
+            --primary-light: #134e5e;
+            --accent: #00b4d8;
+            --accent-hover: #0096c7;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --radius: 10px;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding-bottom: 50px;
+        }
+
+        /* Top Navigation Header */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 20px 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .header-content {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-title h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-title p {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-top: 3px;
+        }
+
+        .header-badge {
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            border: 1px solid rgba(255,255,255,0.25);
+            font-weight: 500;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 25px auto;
+            padding: 0 20px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            padding: 18px 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-card .label {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 4px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        /* Main Workspace Grid (Form + Table) */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card container */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 16px 20px;
+            background-color: #fff;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h2 {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .form-group label span.required {
+            color: var(--danger);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 9px 12px;
+            font-size: 13.5px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background-color: #f8fafc;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(0, 180, 216, 0.15);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .help-text {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Demo helper buttons */
+        .demo-helpers {
+            background: #f1f5f9;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px dashed #cbd5e1;
+        }
+
+        .demo-helpers-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .demo-btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .btn-demo {
+            font-size: 11px;
+            padding: 5px 10px;
+            border-radius: 4px;
+            border: 1px solid #94a3b8;
+            background: white;
+            color: var(--text-main);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+
+        .btn-demo:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 13.5px;
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 11.5px;
+            border-radius: 4px;
+        }
+
+        .btn-danger {
+            background-color: #fee2e2;
+            color: var(--danger);
+            border: 1px solid #fecaca;
+        }
+
+        .btn-danger:hover {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        /* Alert / Feedback message */
+        .alert {
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-success {
+            background-color: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .alert-danger {
+            background-color: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        /* Table Toolbar */
+        .table-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            max-width: 350px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px 12px 8px 34px;
+            font-size: 13px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #f8fafc;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Table Design */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table.student-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        table.student-table th {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 12px 14px;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+
+        table.student-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        table.student-table tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .badge-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-inactive {
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+
+        .badge-course {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 11.5px;
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 6px;
+        }
+
+        /* Modal Backdrop */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(2px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 550px;
+            overflow: hidden;
+            animation: modalFadeIn 0.2s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .modal-close:hover {
+            color: white;
+        }
+
+        /* ID Card Visualizer */
+        .id-badge {
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+            box-shadow: var(--shadow);
+            margin: 10px 0;
+        }
+
+        .id-badge-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .id-badge-header h4 {
+            font-size: 15px;
+            letter-spacing: 0.5px;
+        }
+
+        .id-badge-header span {
+            font-size: 11px;
+            opacity: 0.85;
+        }
+
+        .id-badge-body {
+            padding: 18px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .id-photo {
+            width: 90px;
+            height: 105px;
+            background: #e2e8f0;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: #94a3b8;
+            border: 1px solid #cbd5e1;
+        }
+
+        .id-details {
+            flex: 1;
+            font-size: 13px;
+        }
+
+        .id-details p {
+            margin-bottom: 4px;
+        }
+
+        .id-details strong {
+            color: var(--primary);
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="header-title">
+                <h1>🎓 Student Record Management System (SRMS)</h1>
+                <p>Interactive Working Model &bull; Student Data Entry, Validation &amp; Directory Portal</p>
+            </div>
+            <div class="header-badge">
+                Prepared by: <strong>Shubham Gupta (45)</strong> &amp; <strong>Swapnil Yadav (46)</strong>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- Top Statistics Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div>
+                    <div class="label">Total Students</div>
+                    <div class="value" id="stat-total">0</div>
+                </div>
+                <div class="stat-icon" style="background:#e0f2fe; color:#0284c7;">👨‍🎓</div>
+            </div>
+            <div class="stat-card">
+                <div>
+                    <div class="label">Active Profiles</div>
+                    <div class="value" id="stat-active" style="color:var(--success);">0</div>
+                </div>
+                <div class="stat-icon" style="background:#dcfce7; color:#16a34a;">✅</div>
+            </div>
+            <div class="stat-card">
+                <div>
+                    <div class="label">Inactive Records</div>
+                    <div class="value" id="stat-inactive" style="color:var(--text-muted);">0</div>
+                </div>
+                <div class="stat-icon" style="background:#f1f5f9; color:#64748b;">⏸️</div>
+            </div>
+            <div class="stat-card">
+                <div>
+                    <div class="label">Course Programs</div>
+                    <div class="value" id="stat-courses">4</div>
+                </div>
+                <div class="stat-icon" style="background:#fef3c7; color:#d97706;">📚</div>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="main-grid">
+
+            <!-- Left Panel: Data Entry Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📝 Student Data Entry Form</h2>
+                    <span style="font-size:11px; background:#e2e8f0; padding:2px 8px; border-radius:12px;">Live Mode</span>
+                </div>
+                <div class="card-body">
+
+                    <!-- One-Click Demonstration Helpers for Viva / Evaluation -->
+                    <div class="demo-helpers">
+                        <div class="demo-helpers-title">
+                            <span>⚡ Quick-Fill Demonstration Presets:</span>
+                        </div>
+                        <div class="demo-btn-group">
+                            <button type="button" class="btn-demo" onclick="presetValidStudent()">✨ Preset Valid Student</button>
+                            <button type="button" class="btn-demo" onclick="presetDuplicateStudent()" style="color:#b91c1c;">⚠️ Test Duplicate ID (TC-04)</button>
+                            <button type="button" class="btn-demo" onclick="presetInvalidEmail()" style="color:#b45309;">⚠️ Test Invalid Email</button>
+                            <button type="button" class="btn-demo" onclick="resetForm()">🔄 Clear</button>
+                        </div>
+                    </div>
+
+                    <!-- Alert Box -->
+                    <div id="alert-box" class="alert">
+                        <span id="alert-icon"></span>
+                        <span id="alert-msg"></span>
+                    </div>
+
+                    <!-- Entry Form -->
+                    <form id="student-form" onsubmit="handleFormSubmit(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="studentId">Student ID <span class="required">*</span></label>
+                                <input type="text" id="studentId" class="form-control" placeholder="e.g. S105" required autocomplete="off">
+                                <div class="help-text">Must be unique (Primary Key)</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="courseId">Course Program <span class="required">*</span></label>
+                                <select id="courseId" class="form-control" required>
+                                    <option value="CS101">CS101 - Computer Science</option>
+                                    <option value="IT102">IT102 - Information Tech</option>
+                                    <option value="EC103">EC103 - Electronics &amp; Comm</option>
+                                    <option value="ME104">ME104 - Mechanical Engg</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fullName">Full Name <span class="required">*</span></label>
+                            <input type="text" id="fullName" class="form-control" placeholder="e.g. Ananya Patel" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="dob">Date of Birth <span class="required">*</span></label>
+                                <input type="date" id="dob" class="form-control" value="2003-07-15" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone Number <span class="required">*</span></label>
+                                <input type="tel" id="phone" class="form-control" placeholder="10-digit mobile" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Institutional Email <span class="required">*</span></label>
+                            <input type="email" id="email" class="form-control" placeholder="e.g. ananya@univ.edu" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="address">Residential Address</label>
+                            <input type="text" id="address" class="form-control" placeholder="e.g. Hostel Block C, Room 22">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="academicYear">Academic Year</label>
+                                <select id="academicYear" class="form-control">
+                                    <option value="2024-2025" selected>2024-2025</option>
+                                    <option value="2025-2026">2025-2026</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="status">Profile Status</label>
+                                <select id="status" class="form-control">
+                                    <option value="Active" selected>Active</option>
+                                    <option value="Inactive">Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" id="btn-submit">
+                            💾 Save Student Record
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Panel: Live Student Directory -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📋 Live Student Records Directory</h2>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn btn-secondary btn-sm" onclick="exportToTextFile()">📥 Export students.txt</button>
+                        <button class="btn btn-secondary btn-sm" onclick="resetToInitialDefaults()">↺ Reload Defaults</button>
+                    </div>
+                </div>
+                <div class="card-body">
+
+                    <!-- Toolbar: Search & Filter -->
+                    <div class="table-toolbar">
+                        <div class="search-box">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="search-input" placeholder="Search by ID, Name, or Course..." oninput="filterTable()">
+                        </div>
+                        <div class="filter-group">
+                            <select id="filter-course" class="form-control" style="font-size:12px; padding:6px 10px;" onchange="filterTable()">
+                                <option value="ALL">All Courses</option>
+                                <option value="CS101">CS101</option>
+                                <option value="IT102">IT102</option>
+                                <option value="EC103">EC103</option>
+                                <option value="ME104">ME104</option>
+                            </select>
+                            <select id="filter-status" class="form-control" style="font-size:12px; padding:6px 10px;" onchange="filterTable()">
+                                <option value="ALL">All Status</option>
+                                <option value="Active">Active Only</option>
+                                <option value="Inactive">Inactive Only</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Records Table -->
+                    <div class="table-responsive">
+                        <table class="student-table" id="student-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Full Name</th>
+                                    <th>Course</th>
+                                    <th>Phone</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-tbody">
+                                <!-- Dynamically Rendered -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="empty-state" class="empty-state" style="display:none;">
+                        <div class="empty-state-icon">📭</div>
+                        <p>No student records match your query.</p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Student Detail & ID Card Modal -->
+    <div id="detail-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>🪪 Student Profile &amp; Digital ID Card</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="id-badge">
+                    <div class="id-badge-header">
+                        <h4>UNIVERSITY ACADEMIC RECORD SYSTEM</h4>
+                        <span>OFFICIAL STUDENT IDENTIFICATION BADGE</span>
+                    </div>
+                    <div class="id-badge-body">
+                        <div class="id-photo">👤</div>
+                        <div class="id-details" id="modal-details">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align: right; margin-top: 15px;">
+                    <button class="btn btn-secondary btn-sm" onclick="closeModal()">Close</button>
+                    <button class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ Print ID Card</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Initial Dataset matching C++ data/students.txt
+        const defaultStudents = [
+            { studentId: "S101", fullName: "Shubham Gupta", dob: "2003-05-14", email: "shubham@univ.edu", phone: "9988776655", address: "New Faculty Hostel, Room 12", courseId: "CS101", status: "Active" },
+            { studentId: "S102", fullName: "Swapnil Yadav", dob: "2003-08-22", email: "swapnil@univ.edu", phone: "9876543211", address: "Block B, Campus Hostel", courseId: "CS101", status: "Active" },
+            { studentId: "S103", fullName: "Aarav Sharma", dob: "2003-01-10", email: "aarav@univ.edu", phone: "9876543212", address: "Green Park, City", courseId: "IT102", status: "Active" },
+            { studentId: "S199", fullName: "Rohan Verma", dob: "2003-04-12", email: "rohan@univ.edu", phone: "9123456780", address: "12 Main St, Delhi", courseId: "CS101", status: "Active" }
+        ];
+
+        let students = [];
+
+        // Load data from localStorage or defaults
+        function initData() {
+            const stored = localStorage.getItem("srms_students_data");
+            if (stored) {
+                try {
+                    students = JSON.parse(stored);
+                } catch(e) {
+                    students = [...defaultStudents];
+                }
+            } else {
+                students = [...defaultStudents];
+                saveToStorage();
+            }
+            renderTable();
+            updateStats();
+        }
+
+        function saveToStorage() {
+            localStorage.setItem("srms_students_data", JSON.stringify(students));
+        }
+
+        function resetToInitialDefaults() {
+            if (confirm("Reset records back to original sample data?")) {
+                students = JSON.parse(JSON.stringify(defaultStudents));
+                saveToStorage();
+                renderTable();
+                updateStats();
+                showAlert("success", "Loaded default academic records successfully!");
+            }
+        }
+
+        // Render Table
+        function renderTable(filterQuery = "") {
+            const tbody = document.getElementById("student-tbody");
+            tbody.innerHTML = "";
+
+            const courseFilter = document.getElementById("filter-course").value;
+            const statusFilter = document.getElementById("filter-status").value;
+            const searchKeyword = filterQuery.toLowerCase().trim();
+
+            const filtered = students.filter(s => {
+                const matchSearch = s.studentId.toLowerCase().includes(searchKeyword) ||
+                                    s.fullName.toLowerCase().includes(searchKeyword) ||
+                                    s.courseId.toLowerCase().includes(searchKeyword) ||
+                                    s.email.toLowerCase().includes(searchKeyword);
+                const matchCourse = (courseFilter === "ALL") || (s.courseId === courseFilter);
+                const matchStatus = (statusFilter === "ALL") || (s.status === statusFilter);
+                return matchSearch && matchCourse && matchStatus;
+            });
+
+            if (filtered.length === 0) {
+                document.getElementById("empty-state").style.display = "block";
+            } else {
+                document.getElementById("empty-state").style.display = "none";
+                filtered.forEach(s => {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td><strong>${s.studentId}</strong></td>
+                        <td>${s.fullName}</td>
+                        <td><span class="badge-course">${s.courseId}</span></td>
+                        <td>${s.phone}</td>
+                        <td>${s.email}</td>
+                        <td><span class="badge-status ${s.status === 'Active' ? 'status-active' : 'status-inactive'}">${s.status}</span></td>
+                        <td>
+                            <div class="actions-cell">
+                                <button class="btn btn-secondary btn-sm" onclick="showStudentModal('${s.studentId}')" title="View Digital ID">🪪 View</button>
+                                <button class="btn btn-secondary btn-sm" onclick="toggleStatus('${s.studentId}')" title="Toggle Active / Inactive">${s.status === 'Active' ? '⏸️' : '▶️'}</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.studentId}')" title="Delete Student">🗑️</button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        // Update Statistics Counters
+        function updateStats() {
+            document.getElementById("stat-total").innerText = students.length;
+            const activeCount = students.filter(s => s.status === "Active").length;
+            document.getElementById("stat-active").innerText = activeCount;
+            document.getElementById("stat-inactive").innerText = students.length - activeCount;
+
+            const coursesSet = new Set(students.map(s => s.courseId));
+            document.getElementById("stat-courses").innerText = Math.max(coursesSet.size, 4);
+        }
+
+        // Filter Table on Search
+        function filterTable() {
+            const query = document.getElementById("search-input").value;
+            renderTable(query);
+        }
+
+        // Show Alert Banner
+        function showAlert(type, message) {
+            const alertBox = document.getElementById("alert-box");
+            const alertMsg = document.getElementById("alert-msg");
+            const alertIcon = document.getElementById("alert-icon");
+
+            alertBox.className = `alert alert-${type}`;
+            alertMsg.innerText = message;
+            alertIcon.innerText = type === "success" ? "✅" : "⚠️";
+            alertBox.style.display = "flex";
+
+            setTimeout(() => {
+                alertBox.style.display = "none";
+            }, 6000);
+        }
+
+        // Form Validation & Submission
+        function handleFormSubmit(event) {
+            event.preventDefault();
+
+            const studentId = document.getElementById("studentId").value.trim().toUpperCase();
+            const fullName = document.getElementById("fullName").value.trim();
+            const courseId = document.getElementById("courseId").value;
+            const dob = document.getElementById("dob").value;
+            const phone = document.getElementById("phone").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const address = document.getElementById("address").value.trim() || "Campus Hostel";
+            const status = document.getElementById("status").value;
+
+            // 1. Mandatory Fields Check
+            if (!studentId || !fullName || !phone || !email) {
+                showAlert("danger", "Validation Error: Please fill in all required fields.");
+                return;
+            }
+
+            // 2. Duplicate Primary Key Check (TC-04 from Report)
+            const exists = students.some(s => s.studentId.toUpperCase() === studentId);
+            if (exists) {
+                showAlert("danger", `[TC-04 Rejection] Duplicate ID Error: Student ID '${studentId}' already exists in database.`);
+                return;
+            }
+
+            // 3. Email Pattern Check
+            if (!email.includes("@") || !email.includes(".")) {
+                showAlert("danger", "Validation Error: Invalid institutional email format.");
+                return;
+            }
+
+            // 4. Phone Number Digits Check (7 to 15 digits)
+            const cleanPhone = phone.replace(/[^0-9]/g, "");
+            if (cleanPhone.length < 7 || cleanPhone.length > 15) {
+                showAlert("danger", "Validation Error: Phone number must contain between 7 and 15 digits.");
+                return;
+            }
+
+            // Add new student
+            const newStudent = {
+                studentId,
+                fullName,
+                dob,
+                email,
+                phone,
+                address,
+                courseId,
+                status
+            };
+
+            students.push(newStudent);
+            saveToStorage();
+            renderTable();
+            updateStats();
+
+            showAlert("success", `[SUCCESS] Student '${fullName}' (${studentId}) successfully registered and persisted!`);
+            resetForm();
+        }
+
+        function resetForm() {
+            document.getElementById("student-form").reset();
+            document.getElementById("studentId").value = "";
+            document.getElementById("fullName").value = "";
+            document.getElementById("phone").value = "";
+            document.getElementById("email").value = "";
+            document.getElementById("address").value = "";
+        }
+
+        // Demo Helper Presets
+        function presetValidStudent() {
+            const nextNum = students.length + 101;
+            document.getElementById("studentId").value = "S" + nextNum;
+            document.getElementById("fullName").value = "Pooja Sharma";
+            document.getElementById("courseId").value = "IT102";
+            document.getElementById("dob").value = "2003-09-18";
+            document.getElementById("phone").value = "9823456710";
+            document.getElementById("email").value = "pooja.sharma@univ.edu";
+            document.getElementById("address").value = "Block D, Green Hostel";
+            document.getElementById("status").value = "Active";
+            showAlert("success", "Pre-filled valid student data. Click 'Save Student Record' to demonstrate submission.");
+        }
+
+        function presetDuplicateStudent() {
+            // Pick an existing student ID to trigger TC-04
+            const existingId = students.length > 0 ? students[0].studentId : "S101";
+            document.getElementById("studentId").value = existingId;
+            document.getElementById("fullName").value = "Duplicate Test Entry";
+            document.getElementById("courseId").value = "CS101";
+            document.getElementById("dob").value = "2003-01-01";
+            document.getElementById("phone").value = "9999999999";
+            document.getElementById("email").value = "duplicate@univ.edu";
+            document.getElementById("address").value = "Test Campus Address";
+            showAlert("danger", `Pre-filled duplicate ID '${existingId}'. Click 'Save Student Record' to demonstrate duplicate ID block (TC-04).`);
+        }
+
+        function presetInvalidEmail() {
+            document.getElementById("studentId").value = "S205";
+            document.getElementById("fullName").value = "Bad Email Candidate";
+            document.getElementById("courseId").value = "EC103";
+            document.getElementById("dob").value = "2003-04-10";
+            document.getElementById("phone").value = "9123456789";
+            document.getElementById("email").value = "invalidemailformat";
+            document.getElementById("address").value = "Main Street";
+            showAlert("danger", "Pre-filled malformed email. Click 'Save Student Record' to demonstrate email format validation.");
+        }
+
+        // Toggle Status (Soft Deactivation / Reactivation)
+        function toggleStatus(studentId) {
+            const target = students.find(s => s.studentId === studentId);
+            if (target) {
+                target.status = target.status === "Active" ? "Inactive" : "Active";
+                saveToStorage();
+                renderTable();
+                updateStats();
+                showAlert("success", `Student ${studentId} status set to: ${target.status}`);
+            }
+        }
+
+        // Delete Student
+        function deleteStudent(studentId) {
+            if (confirm(`Are you sure you want to delete student ${studentId}?`)) {
+                students = students.filter(s => s.studentId !== studentId);
+                saveToStorage();
+                renderTable();
+                updateStats();
+                showAlert("success", `Student record ${studentId} removed from database.`);
+            }
+        }
+
+        // Modal ID Card Display
+        function showStudentModal(studentId) {
+            const student = students.find(s => s.studentId === studentId);
+            if (!student) return;
+
+            const modalDetails = document.getElementById("modal-details");
+            modalDetails.innerHTML = `
+                <p><strong>Student ID:</strong> ${student.studentId}</p>
+                <p><strong>Full Name:</strong> ${student.fullName}</p>
+                <p><strong>Course:</strong> ${student.courseId}</p>
+                <p><strong>Date of Birth:</strong> ${student.dob}</p>
+                <p><strong>Email:</strong> ${student.email}</p>
+                <p><strong>Phone:</strong> ${student.phone}</p>
+                <p><strong>Address:</strong> ${student.address}</p>
+                <p><strong>Profile Status:</strong> <span class="badge-status ${student.status === 'Active' ? 'status-active' : 'status-inactive'}">${student.status}</span></p>
+            `;
+
+            document.getElementById("detail-modal").style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById("detail-modal").style.display = "none";
+        }
+
+        // Export to C++ compatible data/students.txt format
+        function exportToTextFile() {
+            let output = "";
+            students.forEach(s => {
+                output += `${s.studentId}|${s.fullName}|${s.dob}|${s.email}|${s.phone}|${s.address}|${s.courseId}|${s.status}\n`;
+            });
+
+            const blob = new Blob([output], { type: "text/plain" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "students.txt";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showAlert("success", "Exported current roster in C++ compatible 'students.txt' format!");
+        }
+
+        // Initialize on load
+        window.onload = initData;
+    </script>
+</body>
+</html>
