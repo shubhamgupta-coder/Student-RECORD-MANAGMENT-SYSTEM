@@ -12,3 +12,10 @@ bin/
 # Temporary files
 *.tmp
 *.log
+
+# Workspace specific non-SRMS items
+PIU_Waste_Classifier/
+HW4_Gradient_Descent_Binary_Classification.pdf
+Shubham_Gupta_Roll_No_45.pdf
+DBMS_Chapters_4_and_5_Flowchart_Guide.pdf
+
